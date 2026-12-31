@@ -298,9 +298,8 @@ describe("server-owned team role", () => {
     expect(mocks.records.get("team-user")).toMatchObject({ role: "admin", teamRole: "admin" });
 
     // Ordinary login and the independent site role survive the role-only retry window.
-    const { createContext } = await import("./_core/context");
     vi.advanceTimersByTime(29_999);
-    expect((await createContext({ req, res: {} } as never)).user).toMatchObject({ role: "admin", teamRole: null });
+    expect(await sdk.authenticateRequest(req)).toMatchObject({ role: "admin", teamRole: null });
     expect(mocks.post).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(1);
     mocks.post.mockRejectedValue({ response: { status: 503 } });
@@ -542,15 +541,27 @@ describe("server-owned team role", () => {
     expect((await pendingB).teamRole).toBeNull();
   });
 
-  it("exposes teamRole cleanly on auth.me without internal columns", async () => {
-    await sdk.syncOAuthUser(info("owner"));
-    const req = await request();
-    const { createContext } = await import("./_core/context");
+  it("auth.me returns the Better Auth user without legacy role fields", async () => {
     const { appRouter } = await import("./routers");
-    const ctx = await createContext({ req, res: {} } as never);
+    const ctx = {
+      req: {} as never,
+      res: {} as never,
+      user: {
+        id: "better-auth-user",
+        email: "owner@example.com",
+        emailVerified: true,
+        name: "Owner",
+        image: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+      sessionId: "better-auth-session",
+      activeProfileId: null,
+    };
     const me = await appRouter.createCaller(ctx).auth.me();
-    expect(me).toMatchObject({ openId: "team-user", teamRole: "owner", role: "user" });
-    expect(me && "teamRoleRevision" in me).toBe(false);
+    expect(me).toMatchObject({ id: "better-auth-user", email: "owner@example.com", name: "Owner" });
+    expect(me).not.toHaveProperty("teamRole");
+    expect(me).not.toHaveProperty("teamRoleRevision");
   });
 
   it("keeps personal and team account evidence isolated", async () => {

@@ -1,0 +1,17 @@
+{
+  "routes": [
+    { "path": "/", "title": "VitalTrack" },
+    { "path": "/auth/sign-in", "title": "Sign in" },
+    { "path": "/auth/sign-up", "title": "Create account" },
+    { "path": "/auth/forgot-password", "title": "Reset password" },
+    { "path": "/auth/reset-password", "title": "Choose a new password" },
+    { "path": "/auth/verify-email", "title": "Verify email" },
+    { "path": "/onboarding", "title": "Create profile" },
+    { "path": "/app/profiles", "title": "Choose profile" },
+    { "path": "/app/profiles/new", "title": "Add profile" },
+    { "path": "/app/settings", "title": "Profile settings and targets" },
+    { "path": "/privacy", "title": "Privacy" },
+    { "path": "/safety", "title": "Safety" },
+    { "path": "/faq", "title": "Frequently asked questions" }
+  ]
+}

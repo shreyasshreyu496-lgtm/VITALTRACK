@@ -1,53 +1,51 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LanguageProvider } from "@/lib/i18n";
 import NotFound from "@/pages/NotFound";
-import { useEffect } from "react";
-import { toast } from "sonner";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { loginErrorMessage } from "./const";
+import { AuthGate } from "./components/AuthGate";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
-
-// NOTE: About pages
-// - When the app has many pages, lazy-load them instead of importing each one above:
-//   `const Foo = lazy(() => import("./pages/Foo"))`, and wrap `<Switch>` in `<Suspense>`
-// - A page imported above is fetched on every load, and Preview requests each source file
-//   separately, so the number of requests grows with the number of pages
+import AuthPage from "./pages/AuthPage";
+import OnboardingPage from "./pages/OnboardingPage";
+import ProfileChooserPage from "./pages/ProfileChooserPage";
+import SettingsPage from "./pages/SettingsPage";
+import { FAQPage, PrivacyPage, SafetyPage } from "./pages/InformationPages";
+import { ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from "./pages/AccountRecoveryPage";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
-      <Route path={"/"} component={Home} />
-      <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      <Route path="/" component={Home} />
+      <Route path="/auth/sign-in" component={() => <AuthPage mode="signin" />} />
+      <Route path="/auth/sign-up" component={() => <AuthPage mode="signup" />} />
+      <Route path="/auth/forgot-password" component={ForgotPasswordPage} />
+      <Route path="/auth/reset-password" component={ResetPasswordPage} />
+      <Route path="/auth/verify-email" component={VerifyEmailPage} />
+      <Route path="/onboarding" component={() => <AuthGate allowNoProfile><OnboardingPage /></AuthGate>} />
+      <Route path="/app/profiles" component={() => <AuthGate allowNoProfile><ProfileChooserPage /></AuthGate>} />
+      <Route path="/app/profiles/new" component={() => <AuthGate><OnboardingPage additional /></AuthGate>} />
+      <Route path="/app/settings" component={() => <AuthGate><SettingsPage /></AuthGate>} />
+      <Route path="/privacy" component={PrivacyPage} />
+      <Route path="/safety" component={SafetyPage} />
+      <Route path="/faq" component={FAQPage} />
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );
 }
 
-// NOTE: About Theme
-// - First choose a default theme according to your design style (dark or light bg), than change color palette in index.css
-//   to keep consistent foreground/background color across components
-// - If you want to make theme switchable, pass `switchable` ThemeProvider and use `useTheme` hook
-
 function App() {
-  useEffect(() => {
-    const message = loginErrorMessage();
-    if (message) toast.error(message);
-  }, []);
-
   return (
     <ErrorBoundary>
-      <ThemeProvider
-        defaultTheme="light"
-        // switchable
-      >
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+      <ThemeProvider defaultTheme="light">
+        <LanguageProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );
